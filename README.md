@@ -41,11 +41,28 @@ Abra [o editor SQL do Metro](https://supabase.com/dashboard/project/uvbqjtgnnukm
 
 ## Banco, testes e publicação
 
-O Metro já recebeu as migrações de supabase/migrations, o seed e a Edge Function cadastro. Em outro ambiente Supabase, aplique as migrações em ordem e depois o seed. Publique supabase/functions/cadastro com verificação de JWT ativada. Configure NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY e SUPABASE_ANON_KEY (chave anon JWT compatível com a verificação da função). Os valores padrão apontam para o Metro e são chaves de acesso público, sem privilégios administrativos. A credencial administrativa fica exclusivamente no ambiente da Edge Function.
+O Metro já recebeu as migrações de supabase/migrations, o seed e a Edge Function cadastro. Em outro ambiente Supabase, aplique as migrações em ordem e depois o seed. Publique supabase/functions/cadastro e supabase/functions/conta com verificação de JWT ativada. Configure NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY e SUPABASE_ANON_KEY (chave anon JWT compatível com a verificação da função). Os valores padrão apontam para o Metro e são chaves de acesso público, sem privilégios administrativos. A credencial administrativa fica exclusivamente no ambiente da Edge Function.
 
-Cadastro usa auth.admin.createUser com confirmação interna. A senha apenas passa pela rota HTTPS e pelo Supabase Auth. Não há recuperação por e-mail. Avalie limites de cadastro e proteção contra automação antes de uma campanha pública. As políticas de leitura permitem consultar visitas, perfis, avaliações e selos. Pedidos ficam restritos aos participantes. Selos permanentes são concedidos por gatilhos do Postgres, inclusive para os dois lados da amizade. Os 15 critérios geram 29 selos possíveis nesta rede. A favorita do card é a linha mais bem avaliada pelo usuário, com desempate pela avaliação mais recente.
+Cadastro usa auth.admin.createUser com confirmação interna. A senha apenas passa pela rota HTTPS e pelo Supabase Auth. A recuperação usa um e-mail opcional confirmado por link. Avalie limites de cadastro e proteção contra automação antes de uma campanha pública. As políticas de leitura permitem consultar visitas, perfis, avaliações e selos. Pedidos ficam restritos aos participantes. Selos permanentes são concedidos por gatilhos do Postgres, inclusive para os dois lados da amizade. Os 15 critérios geram 29 selos possíveis nesta rede. A favorita do card é a linha mais bem avaliada pelo usuário, com desempate pela avaliação mais recente.
 
 Execute `npm run build` e `npm test` com Microsoft Edge instalado. O Playwright inicia um servidor local na porta 3131. TEST_SIGNUP=1 habilita o cenário opcional que cria uma conta real de teste com nome aleatório qa_ no Supabase configurado. Remova apenas essa conta pelo painel Auth ao terminar. supabase/test.sql testa permissões e conquistas em uma transação revertida.
 
 Após a revisão, publique a raiz como projeto Next.js na Vercel com `npx vercel` para prévia e `npx vercel --prod` para produção. Verifique instalação e compartilhamento no telefone. Quando alterar o conjunto de arquivos armazenados, atualize a versão em public/sw.js.
 
+## Configuração da recuperação de conta
+
+As migrações recuperacao_perfil e sync_display_name e a função conta já estão no projeto Metro. O site continua aceitando cadastro sem e-mail. Cada endereço confirmado pode recuperar uma única conta. Trocar o usuário muda o login e o endereço público do perfil. Os vínculos continuam associados ao mesmo ID.
+
+1. Em https://resend.com/domains adicione um domínio que você controla, por exemplo `mail.seudominio.com.br`. Copie os registros DNS indicados pelo Resend no painel do seu provedor, incluindo SPF e DKIM. Aguarde o estado Verified. Desative o rastreamento de cliques nos e-mails de conta para preservar os links.
+2. Em https://resend.com/api-keys crie uma chave com permissão Sending access restrita ao domínio verificado.
+3. Em https://supabase.com/dashboard/project/uvbqjtgnnukmxuqyridl/functions/secrets adicione os três valores abaixo. Substitua os exemplos pelos seus dados. Nunca envie a chave para o GitHub nem use NEXT_PUBLIC_ para ela.
+
+| Nome | Valor |
+| --- | --- |
+| RESEND_API_KEY | Chave criada no Resend |
+| RECOVERY_FROM | `Trilho SP <conta@mail.seudominio.com.br>` |
+| APP_URL | https://seu-site.vercel.app |
+
+Use a URL HTTPS definitiva da produção, sem caminho. O domínio do remetente deve ser exatamente o verificado. Você não precisa configurar SMTP. Os links usam /conta e expiram em 30 minutos. O token é enviado no fragmento da URL e o banco guarda apenas seu hash. Um novo pedido substitui o link anterior após o intervalo mínimo de um minuto.
+
+4. Publique o código pela branch main vinculada à Vercel. No Perfil, abra Editar perfil, informe o e-mail e a senha atual, envie e confirme o link. Saia, escolha Entrar → Esqueci minha senha e confira a redefinição e o login. Para verificar a entrega consulte os registros de envio no Resend. Sem e-mail confirmado é necessário ainda ter acesso à conta para habilitar a recuperação.

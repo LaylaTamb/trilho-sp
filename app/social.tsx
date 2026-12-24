@@ -1,3 +1,10 @@
+import {
+  Password,
+  RecoveryInput,
+  RequestLink,
+  AccountSettings,
+  account,
+} from "./account";
 import { useState, useEffect } from "react";
 
 import { Share2, Check, Star, UserPlus, ArrowUpRight } from "lucide-react";
@@ -34,7 +41,10 @@ export function Terms() {
         Nome, usuário, visitas, avaliações, comentários e selos são públicos. Os
         pedidos de amizade ficam visíveis apenas para as pessoas envolvidas.
         Guardamos os dados da conta e os registros de atividade para manter seu
-        progresso. A sessão e o tema ficam salvos neste navegador.
+        progresso. O e-mail opcional é privado e usado apenas para confirmar o
+        endereço e recuperar o acesso. O Resend entrega os links. Você pode
+        remover o endereço no perfil. A sessão e o tema ficam salvos neste
+        navegador.
       </p>
       <p>
         O mapa carrega imagens do OpenStreetMap da região em exibição. A função
@@ -46,9 +56,22 @@ export function Terms() {
 }
 
 export function Login({ close }: { close: () => void }) {
-  const [signup, set] = useState(false),
+  const [forgot, recover] = useState(false),
+    [sent, confirm] = useState(""),
+    [signup, set] = useState(false),
     [msg, say] = useState(""),
     [busy, wait] = useState(false);
+  if (forgot) return <RequestLink back={() => recover(false)} />;
+  if (sent)
+    return (
+      <div>
+        <h1>Conta criada</h1>
+        <p role="status">{sent}</p>
+        <button className="primary" onClick={close}>
+          Continuar
+        </button>
+      </div>
+    );
   return (
     <form
       onSubmit={async (e) => {
@@ -83,7 +106,20 @@ export function Login({ close }: { close: () => void }) {
             password,
           });
           if (error) say("Não foi possível entrar. Confira usuário e senha.");
-          else close();
+          else if (signup && f.get("email")) {
+            try {
+              await account("enviar", {
+                email: String(f.get("email")),
+                password,
+              });
+              confirm("Confirme o e-mail pelo link enviado em até 30 minutos.");
+            } catch (err) {
+              confirm(
+                (err as Error).message +
+                  " Você pode tentar novamente em Editar perfil.",
+              );
+            }
+          } else close();
         } catch {
           say("Confira sua conexão.");
         } finally {
@@ -114,21 +150,24 @@ export function Login({ close }: { close: () => void }) {
           />
         </label>
       )}
-      <label>
-        Senha
-        <input
-          name="password"
-          type="password"
-          required
-          autoComplete={signup ? "new-password" : "current-password"}
-          minLength={8}
-          placeholder="Mínimo de 8 caracteres"
-        />
-      </label>
+      {signup && <RecoveryInput />}
+      <Password key={String(signup)} fresh={signup} />
+      {!signup && (
+        <button
+          type="button"
+          className="link"
+          onClick={() => {
+            say("");
+            recover(true);
+          }}
+        >
+          Esqueci minha senha
+        </button>
+      )}
       {signup && (
         <p>
-          Seu perfil, visitas e avaliações são públicos. Guarde sua senha, pois
-          não há recuperação por e-mail.
+          Seu perfil, visitas e avaliações são públicos. Para recuperar a conta,
+          adicione e confirme um e-mail privado agora ou no perfil.
         </p>
       )}
       {signup && <Terms />}
@@ -483,6 +522,7 @@ export function Profile({
     <>
       <div className="eyebrow">@{p.username}</div>
       <h1>{p.display_name}</h1>
+      {own && <AccountSettings key={p.id} person={p} refresh={refresh} />}
       <section className="panel block">
         <h2>
           {pct(v.size, net.stations.length)}% da rede{" "}

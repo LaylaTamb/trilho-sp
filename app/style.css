@@ -1402,3 +1402,39 @@ nav {
     aspect-ratio: 1.75;
   }
 }
+.password-field {
+  position: relative;
+}
+.password-field input {
+  padding-right: 52px;
+}
+.password-field button {
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.settings {
+  margin: 0 0 20px;
+  overflow-wrap: anywhere;
+}
+.settings .panel {
+  max-width: 540px;
+  margin-top: 14px;
+}
+.settings form:first-child {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+}
+main.account-link {
+  width: min(94%, 480px);
+  height: auto;
+  margin: 8vh auto;
+  display: block;
+  position: static;
+}

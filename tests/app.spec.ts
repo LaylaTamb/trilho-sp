@@ -132,7 +132,15 @@ test("conta temporária", async ({ page }) => {
   await page.getByText("Entrar", { exact: true }).click();
   await page.getByText("Criar uma conta").click();
   await page.locator("[name=username]").fill(name);
-  await page.locator("[name=password]").fill(randomUUID());
+  const password = randomUUID();
+  await page.locator("[name=password]").fill(password);
+  await page.getByLabel("Mostrar senha").click();
+  await expect(page.locator("[name=password]")).toHaveAttribute("type", "text");
+  await page.getByLabel("Ocultar senha").click();
+  await expect(page.locator("[name=password]")).toHaveAttribute(
+    "type",
+    "password",
+  );
   await page.getByRole("button", { name: "Criar conta" }).click();
   await expect(page.locator(".account")).toBeVisible({ timeout: 15000 });
   await page.locator("nav").getByText("Lista").click();
@@ -170,6 +178,30 @@ test("conta temporária", async ({ page }) => {
   const download = page.waitForEvent("download", { timeout: 15000 });
   await page.getByText("Compartilhar card").click();
   await (await download).saveAs("test-results/card.png");
+  const nextName = "qa_" + randomUUID().replaceAll("-", "").slice(0, 14);
+  console.log(nextName);
+  await page.getByText("Editar perfil", { exact: true }).click();
+  await page.locator("[name=display]").fill("Perfil temporário");
+  await page.locator("[name=username]").fill(nextName);
+  await page.getByText("Salvar perfil").click();
+  await expect(page.locator(".account")).toHaveText("@" + nextName, {
+    timeout: 15000,
+  });
+  await expect(
+    page.getByRole("heading", { name: "Perfil temporário" }),
+  ).toBeVisible();
+  await page.getByTitle("Sair").click();
+  await page.getByText("Entrar", { exact: true }).click();
+  await page.getByText("Esqueci minha senha").click();
+  await expect(
+    page.getByRole("heading", { name: "Recuperar conta" }),
+  ).toBeVisible();
+  await page.getByText("Voltar para entrar").click();
+  await page.locator("[name=username]").fill(nextName);
+  await page.locator("[name=password]").fill(password);
+  await page.locator("form .primary").click();
+  await expect(page.locator(".account")).toHaveText("@" + nextName);
+  await expect(page.getByText("1 desbloqueado")).toBeVisible();
 });
 test("lista offline", async ({ page, context }) => {
   await page.goto("/");
