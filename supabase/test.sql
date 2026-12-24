@@ -1,0 +1,20 @@
+begin;
+insert into auth.users(id,email) values('11111111-1111-4111-8111-111111111111','tester_a@internal.invalid'),('22222222-2222-4222-8222-222222222222','tester_b@internal.invalid');
+set local role authenticated;
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+insert into public.friendships(user_id,friend_id) values(auth.uid(),'22222222-2222-4222-8222-222222222222');
+update public.friendships set status='accepted';
+do $$ begin
+ if exists(select from public.friendships where status='accepted') then raise exception 'self accept'; end if;
+ begin insert into public.user_achievements values(auth.uid(),'all',now()); raise exception 'badge'; exception when insufficient_privilege then null; end;
+ begin insert into public.user_station_status(user_id,station_id,rating) values(auth.uid(),'sp140',2.25); raise exception 'rating'; exception when check_violation then null; end;
+ begin insert into public.user_line_review(user_id,line_id,rating) values(auth.uid(),1,5.5); raise exception 'line rating'; exception when check_violation then null; end;
+ begin insert into public.user_station_status(user_id,station_id,visited) select auth.uid(),id,true from public.stations where planned limit 1; raise exception 'planned'; exception when insufficient_privilege then null; end;
+ begin insert into public.user_station_status(user_id,station_id,visited) values('22222222-2222-4222-8222-222222222222','sp140',true); raise exception 'owner'; exception when insufficient_privilege then null; end;
+end $$;
+insert into public.user_station_status(user_id,station_id,visited,comment,rating) select auth.uid(),id,true,'teste',2.5 from public.stations where not planned;
+insert into public.user_line_review(user_id,line_id,rating) select auth.uid(),id,4.5 from public.lines;
+set local request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
+update public.friendships set status='accepted' where friend_id=auth.uid();
+select user_id,count(*) from public.user_achievements group by user_id;
+rollback;

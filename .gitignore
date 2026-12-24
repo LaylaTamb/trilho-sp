@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env*
+.vercel/
+*.tsbuildinfo
+supabase/.temp/
+cem.zip
+data/MEOP*
+
+test-results/
+playwright-report/

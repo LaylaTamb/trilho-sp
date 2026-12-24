@@ -1,0 +1,51 @@
+# Trilho SP
+
+Aplicativo Next.js 15, React 19, TypeScript, Tailwind e Leaflet. Os dados e a autenticação estão no projeto [Metro](https://supabase.com/dashboard/project/uvbqjtgnnukmxuqyridl). O projeto Vitrine não faz parte desta aplicação.
+
+## Rodar e conferir
+
+Use Node 22 ou 24. Execute `npm ci` e `npm run dev`. Para testar o modo instalável, execute `npm run build` e `npm start` e abra http://localhost:3000. Em um celular, a instalação exige HTTPS. No Android use Instalar aplicativo no navegador. No Safari do iOS, use Compartilhar e Adicionar à Tela de Início.
+
+A lista funciona sem conexão após o primeiro carregamento completo. Login, gravação, mural, progresso atualizado e geração do PNG dependem de internet. O service worker guarda recursos estáticos e a página pública. Ele não armazena respostas de autenticação, cards nem mapas externos. A base local de estações vem de data/network.json.
+
+As rotas de navegação usam fragmentos, como /#lista, /#estacao/sp140 e /#perfil/usuario. As estações compartilhadas contam uma vez na rede e uma vez em cada linha. Marcar uma conexão ativa as linhas associadas. As previstas entram nos totais e nas metas. Uma linha tracejada indica um segmento previsto. As linhas do mapa conectam coordenadas em ordem e não representam a geometria exata dos trilhos ou o itinerário de cada serviço.
+
+## Interação e aparência
+
+Em `/#frotas`, o catálogo de metrô e monotrilho separa a circulação habitual do acervo histórico. Filtre pela linha ou use os botões de linha nas fichas. Toque nas fotos para ampliá-las. O serviço de cache guarda as fotos consultadas. Os créditos estão em data/credits.json e as referências em FONTES.md.
+
+O botão Detalhes abre a ficha da estação e a média pública. Voltar retoma o formulário de onde você veio. Ao acessar uma ficha por link direto, Voltar abre a lista. A extensão da plataforma e o número de vias ficaram fora da interface, com os registros originais preservados no banco.
+
+Cada estrela tem duas áreas de toque. A esquerda soma meia estrela e a direita completa a estrela. Zero é uma nota válida. Limpar remove a nota da estação. O banco aceita apenas múltiplos de 0,5 entre 0 e 5.
+
+Estações previstas aparecem tracejadas e ficam bloqueadas para visitas e avaliações. Continuam no total e nas metas, então os 100% só serão possíveis quando todas estiverem abertas. Uma estação existente com conexão prevista continua acessível pelas linhas em funcionamento. A preferência de tema é local ao navegador e pode ser alterada pelo sol ou pela lua no cabeçalho. Créditos e termos ficam ao final do perfil.
+
+## Revisão antes da publicação
+
+Consulte [as fontes das fichas técnicas](FONTES.md). Os campos complementares são opcionais. Para atualizar o snapshot e a carga de novas instalações, edite scripts/facilities.mjs e rode `npm run seed`. A ficha do aplicativo conectado lê as alterações feitas diretamente no banco.
+
+Abra [o editor SQL do Metro](https://supabase.com/dashboard/project/uvbqjtgnnukmxuqyridl/sql/new) e execute supabase/revisao.sql. Os exemplos de edição estão comentados. No Table Editor é possível editar stations, lines e station_lines diretamente. Não troque IDs de estações que já tenham visitas. A aplicação consulta o banco ao abrir. Atualize também o snapshot local se quiser refletir as alterações sem internet.
+
+- 15 linhas, 210 locais e 245 vínculos no recorte inicial. As expansões consideradas são uma seleção de trechos anunciados das linhas cadastradas. Não é um inventário completo dos projetos futuros.
+- 36 posições aproximadas têm estimated=true. Entre elas, 24 têm planned=true. Uma estação existente pode ter uma nova conexão prevista, indicada por station_lines.planned. Conferir os vínculos em Penha, São Joaquim, Higienópolis-Mackenzie e Ipiranga.
+- Conferir os hexadecimais com os manuais das concessionárias, as extensões e o ramal de Congonhas, as paradas compartilhadas na Luz e Barra Funda, a mudança de operadores, os nomes comerciais e os distritos. Os códigos de cor são aproximações da identidade das linhas quando não foi encontrada especificação oficial. O campo neighborhood usa o distrito ou município de referência quando não há bairro detalhado.
+- As duas Lapas são separadas. Paulista e Consolação formam uma conexão única. A data de uma conexão pode refletir apenas uma das plataformas.
+- scripts/cem.mjs extrai o DBF e o SHP do arquivo MEOP25_RMSP_CEM em data/. O resultado intermediário já está em data/cem.json. scripts/seed.mjs define a ordem, as conexões e as estimativas. `npm run seed` regenera supabase/seed.sql e data/network.json sem acessar o banco. O seed ignora IDs existentes. Não substitui correções manuais no banco.
+
+### Fontes consultadas
+
+- [CEM/USP, MEOP25_RMSP_CEM, 2025, DOI 10.55881/CEM.db.met006](https://centrodametropole.fflch.usp.br/pt-br/node/17668) fornece os pontos em SIRGAS 2000, distritos e anos. [GeoSampa](https://metadados.geosampa.prefeitura.sp.gov.br/geonetwork/intranet/search?keyword=Transporte) é a referência complementar para verificação de camadas municipais.
+- [Metrô](https://www.metro.sp.gov.br/pt_BR/sua-viagem/linhas-estacoes/), [expansão da Linha 2](https://www.metro.sp.gov.br/obras/linha-2-verde/), [Linha 17](https://www.metro.sp.gov.br/2026/04/01/a-linha-17-ouro-chegou/), [Linha Uni](https://www.linhauni.com.br/linha-6-laranja) e [operação assistida da Linha 6](https://www.metrocptm.com.br/linha-6-laranja-fecha-essa-semana-e-retorna-somente-em-janeiro/).
+- [CPTM](https://www.cptm.sp.gov.br/cptm/sua-viagem/linhas-e-estacoes/), [TIC Trens](https://www.tictrens.com.br/linha7-rubi), [ViaQuatro](https://trilhos.motiva.com.br/viaquatro/), [ViaMobilidade](https://trilhos.motiva.com.br/viamobilidade8e9/linha-8---diamante/ambuita/) e [Varginha](https://trilhos.motiva.com.br/viamobilidade8e9/linha-9---esmeralda/varginha/).
+- [OpenStreetMap](https://www.openstreetmap.org/copyright) fornece o mapa de fundo. Antes de ampliar o tráfego, confira a [política do serviço de mapas](https://operations.osmfoundation.org/policies/tiles/).
+
+## Banco, testes e publicação
+
+O Metro já recebeu as migrações de supabase/migrations, o seed e a Edge Function cadastro. Em outro ambiente Supabase, aplique as migrações em ordem e depois o seed. Publique supabase/functions/cadastro com verificação de JWT ativada. Configure NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY e SUPABASE_ANON_KEY (chave anon JWT compatível com a verificação da função). Os valores padrão apontam para o Metro e são chaves de acesso público, sem privilégios administrativos. A credencial administrativa fica exclusivamente no ambiente da Edge Function.
+
+Cadastro usa auth.admin.createUser com confirmação interna. A senha apenas passa pela rota HTTPS e pelo Supabase Auth. Não há recuperação por e-mail. Avalie limites de cadastro e proteção contra automação antes de uma campanha pública. As políticas de leitura permitem consultar visitas, perfis, avaliações e selos. Pedidos ficam restritos aos participantes. Selos permanentes são concedidos por gatilhos do Postgres, inclusive para os dois lados da amizade. Os 15 critérios geram 29 selos possíveis nesta rede. A favorita do card é a linha mais bem avaliada pelo usuário, com desempate pela avaliação mais recente.
+
+Execute `npm run build` e `npm test` com Microsoft Edge instalado. O Playwright inicia um servidor local na porta 3131. TEST_SIGNUP=1 habilita o cenário opcional que cria uma conta real de teste com nome aleatório qa_ no Supabase configurado. Remova apenas essa conta pelo painel Auth ao terminar. supabase/test.sql testa permissões e conquistas em uma transação revertida.
+
+Após a revisão, publique a raiz como projeto Next.js na Vercel com `npx vercel` para prévia e `npx vercel --prod` para produção. Verifique instalação e compartilhamento no telefone. Quando alterar o conjunto de arquivos armazenados, atualize a versão em public/sw.js.
+
