@@ -7,7 +7,14 @@ import {
 } from "./account";
 import { useState, useEffect } from "react";
 
-import { Share2, Check, Star, UserPlus, ArrowUpRight } from "lucide-react";
+import {
+  Share2,
+  Check,
+  Star,
+  UserPlus,
+  UserMinus,
+  ArrowUpRight,
+} from "lucide-react";
 import {
   db,
   Network,
@@ -758,7 +765,12 @@ export function Profile({
   );
 }
 
-type Relation = { user_id: string; friend_id: string; status: string };
+type Relation = {
+  created_at: string;
+  user_id: string;
+  friend_id: string;
+  status: string;
+};
 function Friends({
   id,
   total,
@@ -773,6 +785,7 @@ function Friends({
   const [q, search] = useState(""),
     [users, list] = useState<Person[]>([]),
     [rows, update] = useState<Relation[]>([]),
+    [removing, setRemoving] = useState(""),
     [counts, set] = useState<Record<string, number>>({}),
     [error, say] = useState("");
   useEffect(() => {
@@ -808,6 +821,47 @@ function Friends({
       clearTimeout(handle);
     };
   }, [q, id, tick]);
+  async function removeFriend(friend: Person, relation: Relation) {
+    if (
+      removing ||
+      !window.confirm(
+        "Desfazer a amizade com @" +
+          friend.username +
+          "? Vocês sairão da lista de amigos um do outro.",
+      )
+    )
+      return;
+    setRemoving(friend.id);
+    say("");
+    try {
+      const { data, error } = await db
+        .from("friendships")
+        .delete()
+        .eq("user_id", relation.user_id)
+        .eq("friend_id", relation.friend_id)
+        .eq("status", "accepted")
+        .eq("created_at", relation.created_at)
+        .select("friend_id")
+        .maybeSingle();
+      if (error) throw error;
+      if (data) {
+        update((old) =>
+          old.filter(
+            (r) =>
+              r.user_id !== relation.user_id ||
+              r.friend_id !== relation.friend_id,
+          ),
+        );
+        if (!q) list((old) => old.filter((u) => u.id !== friend.id));
+        say("Amizade com @" + friend.username + " desfeita.");
+      } else say("Esta amizade já mudou. Atualizando a lista.");
+      refresh();
+    } catch {
+      say("Não foi possível desfazer a amizade. Tente novamente.");
+    } finally {
+      setRemoving("");
+    }
+  }
   async function act(friend: string, accept: boolean) {
     const table = db.from("friendships");
     const { error } = accept
@@ -830,17 +884,30 @@ function Friends({
           search(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))
         }
       />
-      {error}
+      <div role="status">{error}</div>
       {users.map((u) => {
         const r = rows.find((r) => r.user_id === u.id || r.friend_id === u.id);
         return (
           <article
             key={u.id}
-            className="flex justify-between gap-2 items-center"
+            className="flex flex-wrap justify-between gap-2 items-center"
           >
-            <a href={"#perfil/" + u.username}>@{u.username}</a>
+            <a className="min-w-0 flex-1" href={"#perfil/" + u.username}>
+              @{u.username}
+            </a>
             {r?.status === "accepted" ? (
-              pct(counts[u.id] || 0, total) + "%"
+              <div className="flex items-center gap-3">
+                <span>{pct(counts[u.id] || 0, total)}%</span>
+                <button
+                  className="flex items-center gap-1 text-sm min-h-10"
+                  aria-label={"Desfazer amizade com @" + u.username}
+                  disabled={!!removing}
+                  onClick={() => removeFriend(u, r)}
+                >
+                  <UserMinus size={17} />
+                  {removing === u.id ? "Removendo…" : "Remover"}
+                </button>
+              </div>
             ) : r?.user_id === id ? (
               "Enviado"
             ) : (
