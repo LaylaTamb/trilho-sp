@@ -1,4 +1,5 @@
 import { Avatar, AvatarEditor } from "./avatar";
+import { AdminPanel } from "./admin-panel";
 import {
   Password,
   RecoveryInput,
@@ -683,6 +684,7 @@ export function Profile({
         </div>
       </div>
       {own && <AccountSettings key={p.id} person={p} refresh={refresh} />}
+      {own && person && <AdminPanel key={person.id} />}
       <section className="panel block">
         <h2>
           {pct(v.size, net.stations.length)}% da rede{" "}

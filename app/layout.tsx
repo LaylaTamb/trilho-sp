@@ -3,6 +3,7 @@ import "@fontsource-variable/manrope";
 import "leaflet/dist/leaflet.css";
 import "./style.css";
 import "./groups.css";
+import "./admin-panel.css";
 export const metadata = {
   title: "Trilho • São Paulo",
   description:

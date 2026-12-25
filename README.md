@@ -76,3 +76,11 @@ Em Grupos, quem cria um grupo escolhe um símbolo e convida pelo nome de usuári
 A administração pode cancelar convites ou remover participantes. Sair de um grupo preserva visitas, amizades e conquistas. Quando a conta responsável é excluída, a administração é transferida ao membro que aceitou primeiro e continua no grupo. Se não houver outro participante confirmado, o grupo e os convites pendentes são excluídos.
 
 O teste tests/groups.spec.ts utiliza duas contas temporárias e só roda com TEST_SIGNUP=1. Use um ambiente de testes. Um teste interrompido pode deixar contas temporárias com os nomes exibidos no terminal.
+
+## Painel de consulta
+
+A seção Administração aparece no perfil próprio da conta autorizada pela migração painel_consulta. O UUID é fixo e a função verifica a sessão ativa no servidor em cada chamada. Alterar o @ não muda a permissão. Excluir a conta e recriar o mesmo nome gera um UUID diferente e exige uma nova migração para reatribuir o acesso.
+
+O painel exibe totais e uma lista com 20 registros por página. As janelas de 7 e 30 dias são móveis. As visitas contam estações abertas, e as avaliações somam notas de estações e linhas. A data de cadastro é exibida no fuso de São Paulo. Os perfis individuais continuam públicos. O relatório não inclui endereços de recuperação nem credenciais.
+
+Mantenha o esquema panel_internal fora dos esquemas expostos na API. Em outro projeto, configure o UUID da conta responsável antes de aplicar a migração. O teste tests/admin.spec.ts cobre visitante e, com TEST_SIGNUP=1, conta temporária sem permissão.

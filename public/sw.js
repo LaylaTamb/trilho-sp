@@ -1,4 +1,4 @@
-const version = "trilho-v8";
+const version = "trilho-v9";
 self.addEventListener("install", (event) =>
   event.waitUntil(
     caches

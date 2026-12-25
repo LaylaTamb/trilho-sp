@@ -1,0 +1,130 @@
+.admin-box {
+  margin-bottom: 18px;
+}
+.admin-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 16px 20px;
+  font: 700 18px var(--head);
+}
+.admin-toggle svg:first-child,
+.admin-progress b {
+  color: var(--lime);
+}
+.admin-toggle small {
+  margin-left: auto;
+  font:
+    600 12px "Manrope Variable",
+    sans-serif;
+}
+.admin-toggle[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.admin-body {
+  border-top: 1px solid var(--border);
+  padding: 20px;
+}
+.admin-body h2 {
+  font-size: 19px;
+  margin: 12px 0;
+}
+.admin-body dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.admin-body dl div {
+  border-radius: 12px;
+  padding: 14px;
+  background: var(--bg);
+}
+.admin-body dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.admin-body dd {
+  font: 700 27px var(--head);
+  margin-top: 4px;
+}
+.admin-tools {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.admin-tools .search {
+  flex: 1;
+  min-width: 0;
+}
+.admin-tools select {
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  border-radius: 14px;
+}
+.admin-body li a {
+  border-top: 1px solid var(--border);
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr 130px 105px auto;
+  gap: 12px;
+  padding: 14px 0;
+}
+.admin-body li a:hover b {
+  color: var(--lime);
+}
+.admin-body li a > div {
+  min-width: 0;
+}
+.admin-body time {
+  display: block;
+  color: inherit;
+}
+.admin-body button:disabled {
+  opacity: 0.4;
+}
+@media (max-width: 620px) {
+  .admin-body {
+    padding: 14px;
+  }
+  .admin-toggle {
+    font-size: 16px;
+    gap: 7px;
+    padding: 14px;
+  }
+  .admin-toggle small {
+    font-size: 10px;
+  }
+  .admin-body dl {
+    grid-template-columns: 1fr 1fr;
+  }
+  .admin-tools {
+    flex-direction: column;
+  }
+  .admin-tools .search {
+    flex: auto;
+  }
+  .admin-body li a {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 3px 10px;
+  }
+  .admin-body li svg:last-child {
+    display: none;
+  }
+  .admin-body .admin-progress {
+    grid-column: 3;
+    grid-row: 1/3;
+    text-align: right;
+  }
+  .admin-body .admin-date {
+    grid-column: 2;
+    margin: 0;
+  }
+  .admin-body time {
+    display: inline;
+  }
+  .admin-body li small {
+    font-size: 11px;
+  }
+}
