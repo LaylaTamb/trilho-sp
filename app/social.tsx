@@ -19,6 +19,7 @@ import {
   average,
   pct,
   progress,
+  openVisits,
   catalog,
   lineName,
 } from "./data";
@@ -437,7 +438,7 @@ export function Profile({
     [msg, say] = useState("");
   const own = !username || username === person?.username,
     p = own ? person : other,
-    v = own ? visited : seen;
+    v = own ? visited : openVisits(net, seen);
   useEffect(() => {
     let live = true;
     if (!own) {
@@ -531,7 +532,7 @@ export function Profile({
           </small>
         </h2>
         <progress value={v.size} max={net.stations.length} />
-        <p>Inclui estações previstas. Conexões contam uma vez no total.</p>
+        <p>Só estações abertas. Conexões contam uma vez no total.</p>
         {own && (
           <button className="primary" onClick={share}>
             <Share2 size={17} />

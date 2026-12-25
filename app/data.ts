@@ -39,6 +39,24 @@ export type Link = {
   planned: boolean;
 };
 export type Network = { stations: Station[]; lines: Line[]; links: Link[] };
+export function openNetwork(net: Network): Network {
+  const stations = net.stations.filter((s) => !s.planned);
+  const ids = new Set(stations.map((s) => s.id));
+  const links = net.links.filter(
+    (link) => !link.planned && ids.has(link.station_id),
+  );
+  const lines = net.lines.filter((line) =>
+    links.some((x) => x.line_id === line.id),
+  );
+  return { stations, links, lines };
+}
+export function openVisits(net: Network, visited: Set<string>) {
+  return new Set(
+    net.stations
+      .filter((s) => !s.planned && visited.has(s.id))
+      .map((s) => s.id),
+  );
+}
 export type Review = {
   visited?: boolean;
   rating: number | null;

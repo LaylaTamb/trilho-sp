@@ -34,6 +34,8 @@ import {
   average,
   pct,
   progress,
+  openNetwork,
+  openVisits,
   norm,
   lineName,
 } from "./data";
@@ -192,9 +194,14 @@ export default function Home() {
       live = false;
     };
   }, [who, tick]);
+  const opened = useMemo(() => openNetwork(net), [net]);
   const visited = useMemo(
-    () => new Set(reviews.filter((r) => r.visited).map((r) => r.station_id!)),
-    [reviews],
+    () =>
+      openVisits(
+        opened,
+        new Set(reviews.filter((r) => r.visited).map((r) => r.station_id!)),
+      ),
+    [reviews, opened],
   );
   const [tab, id] = path.split("/");
   const { stations, lines, links } = net;
@@ -203,10 +210,16 @@ export default function Home() {
     (s) =>
       (!filter ||
         links.some((x) => x.line_id === filter && x.station_id === s.id)) &&
-      (!status || visited.has(s.id) === (status === "sim")) &&
+      (!status ||
+        (!s.planned &&
+          visited.has(s.id) === (status === "sim") &&
+          (!filter ||
+            opened.links.some(
+              (x) => x.line_id === filter && x.station_id === s.id,
+            )))) &&
       norm(s.name + " " + s.neighborhood).includes(norm(q.trim())),
   );
-  const percent = pct(visited.size, stations.length);
+  const percent = pct(visited.size, opened.stations.length);
   const selector = (
     <label className="select">
       <SlidersHorizontal size={17} />
@@ -246,8 +259,8 @@ export default function Home() {
         if (tab === "mapa") setQ("");
       }}
     >
-      <span className={visited.has(s.id) ? "ball hit" : "ball"}>
-        {visited.has(s.id) && <Check size={12} />}
+      <span className={!planned && visited.has(s.id) ? "ball hit" : "ball"}>
+        {!planned && visited.has(s.id) && <Check size={12} />}
       </span>
       <span>
         {s.name}
@@ -342,7 +355,16 @@ export default function Home() {
             {search}
             {q ? (
               <div className="panel results">
-                {matches.map((s) => row(s))}
+                {matches.map((s) =>
+                  row(
+                    s,
+                    s.planned ||
+                      (!!filter &&
+                        !opened.links.some(
+                          (x) => x.station_id === s.id && x.line_id === filter,
+                        )),
+                  ),
+                )}
                 {!matches.length && <p>Nenhuma estação encontrada.</p>}
               </div>
             ) : (
@@ -357,16 +379,17 @@ export default function Home() {
                   </div>
                   <div className="numbers">
                     <strong>{visited.size}</strong>
-                    <span>de {stations.length} estações</span>
+                    <span>de {opened.stations.length} estações</span>
                     <b>{percent}%</b>
                   </div>
-                  <progress value={visited.size} max={stations.length} />
+                  <progress value={visited.size} max={opened.stations.length} />
                   <div className="foot">
                     {
-                      lines.filter((l) => progress(links, visited, l.id) > 0)
-                        .length
+                      opened.lines.filter(
+                        (l) => progress(opened.links, visited, l.id) > 0,
+                      ).length
                     }{" "}
-                    de {lines.length} linhas exploradas
+                    de {opened.lines.length} linhas exploradas
                   </div>
                 </div>
                 {selector}
@@ -398,7 +421,7 @@ export default function Home() {
             <>
               <div className="eyebrow">Rede de São Paulo</div>
               <h1>
-                Estações <em>{stations.length}</em>
+                Estações <em>{opened.stations.length}</em>
               </h1>
               <div className="filters">
                 {search}
@@ -423,9 +446,10 @@ export default function Home() {
                     const list = links.filter(
                       (x) =>
                         x.line_id === l.id &&
+                        (!status || !x.planned) &&
                         matches.some((s) => s.id === x.station_id),
                     );
-                    const n = progress(links, visited, l.id);
+                    const n = progress(opened.links, visited, l.id);
                     return (
                       !!list.length && (
                         <section key={l.id} className="panel block">
@@ -439,7 +463,10 @@ export default function Home() {
                             {l.name}
                             <small>
                               {n} /{" "}
-                              {links.filter((x) => x.line_id === l.id).length}
+                              {
+                                opened.links.filter((x) => x.line_id === l.id)
+                                  .length
+                              }
                             </small>
                           </h2>
                           <div className="station-grid">
@@ -477,7 +504,7 @@ export default function Home() {
                       <i
                         className="tag"
                         style={
-                          progress(links, visited, l.id)
+                          progress(opened.links, visited, l.id)
                             ? { background: l.color }
                             : undefined
                         }
@@ -534,7 +561,7 @@ export default function Home() {
           ) : (
             <>
               <Profile
-                {...{ person, net, visited, tick, refresh }}
+                {...{ person, net: opened, visited, tick, refresh }}
                 username={id}
                 login={() => setLogin(true)}
               />

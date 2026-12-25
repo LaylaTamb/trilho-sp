@@ -74,7 +74,9 @@ export default function RailMap({
     const colors = new Map<string, string>();
     // Draw active routes last so shared segments stay visible.
     const activeIds = new Set(
-      list.filter((x) => visited.has(x.station_id)).map((x) => x.line_id),
+      list
+        .filter((x) => !x.planned && visited.has(x.station_id))
+        .map((x) => x.line_id),
     );
     for (const line of [...net.lines].sort(
       (a, b) => Number(activeIds.has(a.id)) - Number(activeIds.has(b.id)),
@@ -82,9 +84,10 @@ export default function RailMap({
       const route = list
         .filter((l) => l.line_id === line.id)
         .sort((a, b) => a.order_on_line - b.order_on_line);
-      const active = route.some((l) => visited.has(l.station_id));
+      const active = activeIds.has(line.id);
       route.forEach((r, i) => {
-        if (visited.has(r.station_id)) colors.set(r.station_id, line.color);
+        if (!r.planned && visited.has(r.station_id))
+          colors.set(r.station_id, line.color);
         if (!i) return;
         const a = route[i - 1];
         const points = [a, r].map((x) => coords(byId.get(x.station_id)!));
@@ -110,7 +113,7 @@ export default function RailMap({
     const pins = stations
       .map((s) => {
         const links = list.filter((l) => l.station_id === s.id);
-        const hub = links.length > 1;
+        const hub = links.filter((x) => !x.planned).length > 1;
         const planned = s.planned || links.every((link) => link.planned);
         const label = document.createElement("span");
         label.textContent = s.name;
@@ -122,7 +125,7 @@ export default function RailMap({
               "stop " +
               (hub ? "hub " : "") +
               (planned ? "future " : "") +
-              (visited.has(s.id) ? "done" : ""),
+              (!planned && visited.has(s.id) ? "done" : ""),
             iconSize: [22, 22],
           }),
           title: s.name,
@@ -143,7 +146,7 @@ export default function RailMap({
           pin,
           s,
           priority:
-            (visited.has(s.id) ? 8 : 0) +
+            (!planned && visited.has(s.id) ? 8 : 0) +
             ([
               "sp140",
               "sp136",

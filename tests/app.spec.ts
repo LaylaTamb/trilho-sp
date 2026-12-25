@@ -1,5 +1,37 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { stationStats } from "../app/station-stats";
+import { openNetwork, progress } from "../app/data";
+import snapshot from "../data/network.json";
+test("notas de estações abertas, incluindo zero e meias estrelas", () => {
+  const stations = ["a", "b", "c", "d"].map((id) => ({ id }));
+  const stats = stationStats(
+    stations,
+    [0, 2.5, 5, null, 4].map((rating, i) => ({
+      rating,
+      visited: true,
+      station_id: "abcde"[i],
+    })),
+  );
+  expect(stats).toEqual({
+    visits: 4,
+    total: 4,
+    count: 3,
+    mean: "2,50",
+    bins: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+  });
+  expect(stationStats(stations, []).mean).toBe("—");
+});
+test("conexões futuras não ativam linhas", () => {
+  const open = openNetwork(snapshot);
+  expect(open.stations).toHaveLength(186);
+  const transfer = snapshot.links.find(
+    (x) => x.planned && open.links.some((l) => l.station_id === x.station_id),
+  )!;
+  const visits = new Set([transfer.station_id]);
+  expect(progress(open.links, visits, transfer.line_id)).toBe(0);
+  expect(open.links.filter((l) => l.line_id === 2)).toHaveLength(14);
+});
 for (const width of [1320, 390])
   test("navegação " + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 820 });
@@ -54,6 +86,9 @@ for (const width of [1320, 390])
     );
     await page.getByText("Lista", { exact: true }).click();
     await page.screenshot({ path: "test-results/list" + width + ".png" });
+    await page.getByLabel("Filtrar linha").selectOption("2");
+    await expect(page.locator(".station-groups h2 small")).toHaveText("0 / 14");
+    await expect(page.locator(".station:enabled")).toHaveCount(14);
     await page.getByLabel("Filtrar linha").selectOption("6");
     await expect(page.locator(".station")).toHaveCount(15);
     await expect(page.locator(".station").first()).toBeDisabled();

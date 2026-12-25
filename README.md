@@ -8,7 +8,7 @@ Use Node 22 ou 24. Execute `npm ci` e `npm run dev`. Para testar o modo instalá
 
 A lista funciona sem conexão após o primeiro carregamento completo. Login, gravação, mural, progresso atualizado e geração do PNG dependem de internet. O service worker guarda recursos estáticos e a página pública. Ele não armazena respostas de autenticação, cards nem mapas externos. A base local de estações vem de data/network.json.
 
-As rotas de navegação usam fragmentos, como /#lista, /#estacao/sp140 e /#perfil/usuario. As estações compartilhadas contam uma vez na rede e uma vez em cada linha. Marcar uma conexão ativa as linhas associadas. As previstas entram nos totais e nas metas. Uma linha tracejada indica um segmento previsto. As linhas do mapa conectam coordenadas em ordem e não representam a geometria exata dos trilhos ou o itinerário de cada serviço.
+As rotas de navegação usam fragmentos, como /#lista, /#estacao/sp140 e /#perfil/usuario. As estações compartilhadas contam uma vez na rede e uma vez em cada linha. Marcar uma conexão ativa apenas as linhas já em operação nessa estação. A porcentagem, as metas e o card consideram somente estações abertas. O card mostra a distribuição e a média das notas de estações, incluindo zeros e meias estrelas. Estações sem nota e avaliações de linhas ficam fora dessa média. Uma linha tracejada indica um segmento previsto. As linhas do mapa conectam coordenadas em ordem e não representam a geometria exata dos trilhos ou o itinerário de cada serviço.
 
 ## Interação e aparência
 
@@ -18,7 +18,7 @@ O botão Detalhes abre a ficha da estação e a média pública. Voltar retoma o
 
 Cada estrela tem duas áreas de toque. A esquerda soma meia estrela e a direita completa a estrela. Zero é uma nota válida. Limpar remove a nota da estação. O banco aceita apenas múltiplos de 0,5 entre 0 e 5.
 
-Estações previstas aparecem tracejadas e ficam bloqueadas para visitas e avaliações. Continuam no total e nas metas, então os 100% só serão possíveis quando todas estiverem abertas. Uma estação existente com conexão prevista continua acessível pelas linhas em funcionamento. A preferência de tema é local ao navegador e pode ser alterada pelo sol ou pela lua no cabeçalho. Créditos e termos ficam ao final do perfil.
+Estações previstas aparecem tracejadas e ficam bloqueadas para visitas e avaliações. Para incluir uma abertura no progresso, atualize planned em stations e nos vínculos já inaugurados em station_lines. Uma estação existente com conexão prevista continua acessível pelas linhas em funcionamento. A preferência de tema é local ao navegador e pode ser alterada pelo sol ou pela lua no cabeçalho. Créditos e termos ficam ao final do perfil.
 
 ## Revisão antes da publicação
 
