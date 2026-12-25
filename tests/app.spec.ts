@@ -210,9 +210,21 @@ test("conta temporária", async ({ page }) => {
   await page.getByLabel("Fechar").click();
   await page.locator("nav").getByText("Perfil").click();
   await expect(page.getByText("1 desbloqueado")).toBeVisible();
+  await page.getByText("Escolher favoritas").click();
+  await page.getByLabel("Linha favorita").selectOption("2");
+  await page.getByLabel("Estação favorita").selectOption("sp71");
+  await page.getByText("Salvar favoritas").click();
+  await expect(page.locator(".favorites dd").first()).toContainText("Verde");
+  await page.reload();
+  await expect(page.locator(".favorites")).toContainText(
+    "Palmeiras-Barra Funda",
+  );
   const download = page.waitForEvent("download", { timeout: 15000 });
   await page.getByText("Compartilhar card").click();
   await (await download).saveAs("test-results/card.png");
+  expect(
+    await (await import("sharp")).default("test-results/card.png").metadata(),
+  ).toMatchObject({ width: 1080, height: 1920, format: "png" });
   const nextName = "qa_" + randomUUID().replaceAll("-", "").slice(0, 14);
   console.log(nextName);
   await page.getByText("Editar perfil", { exact: true }).click();
@@ -226,6 +238,12 @@ test("conta temporária", async ({ page }) => {
     page.getByRole("heading", { name: "Perfil temporário" }),
   ).toBeVisible();
   await page.getByTitle("Sair").click();
+  await page.goto("/#perfil/" + nextName);
+  await expect(page.locator(".favorites")).toContainText(
+    "Palmeiras-Barra Funda",
+  );
+  await expect(page.getByText("Editar favoritas")).toHaveCount(0);
+  await page.goto("/#perfil");
   await page.getByText("Entrar", { exact: true }).click();
   await page.getByText("Esqueci minha senha").click();
   await expect(

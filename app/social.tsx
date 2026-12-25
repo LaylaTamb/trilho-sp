@@ -39,13 +39,13 @@ export function Terms() {
         e seu comentário ao reabrir uma estação ou linha.
       </p>
       <p>
-        Nome, usuário, visitas, avaliações, comentários e selos são públicos. Os
-        pedidos de amizade ficam visíveis apenas para as pessoas envolvidas.
-        Guardamos os dados da conta e os registros de atividade para manter seu
-        progresso. O e-mail opcional é privado e usado apenas para confirmar o
-        endereço e recuperar o acesso. O Resend entrega os links. Você pode
-        remover o endereço no perfil. A sessão e o tema ficam salvos neste
-        navegador.
+        Nome, usuário, favoritas, visitas, avaliações, comentários e selos são
+        públicos. Os pedidos de amizade ficam visíveis apenas para as pessoas
+        envolvidas. Guardamos os dados da conta e os registros de atividade para
+        manter seu progresso. O e-mail opcional é privado e usado apenas para
+        confirmar o endereço e recuperar o acesso. O Resend entrega os links.
+        Você pode remover o endereço no perfil. A sessão e o tema ficam salvos
+        neste navegador.
       </p>
       <p>
         O mapa carrega imagens do OpenStreetMap da região em exibição. A função
@@ -419,6 +419,139 @@ export function Editor({
   );
 }
 
+function Favorites({
+  p,
+  net,
+  own,
+  refresh,
+}: {
+  p: Person;
+  net: Network;
+  own: boolean;
+  refresh: () => void;
+}) {
+  const [editing, edit] = useState(false),
+    [busy, wait] = useState(false),
+    [message, say] = useState("");
+  const line = net.lines.find((l) => l.id === p.favorite_line_id);
+  const station = net.stations.find((s) => s.id === p.favorite_station_id);
+  if (!own && !line && !station) return null;
+  return (
+    <section className="favorites">
+      <div className="flex items-center justify-between gap-2">
+        <h3>Favoritas</h3>
+        {own && (
+          <button
+            disabled={busy}
+            className="link"
+            aria-expanded={editing}
+            onClick={() => {
+              edit(!editing);
+              say("");
+            }}
+          >
+            {editing
+              ? "Cancelar"
+              : line || station
+                ? "Editar favoritas"
+                : "Escolher favoritas"}
+          </button>
+        )}
+      </div>
+      {editing && own ? (
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget);
+            wait(true);
+            say("");
+            try {
+              const { data, error } = await db
+                .from("profiles")
+                .update({
+                  favorite_line_id: Number(f.get("line")) || null,
+                  favorite_station_id: f.get("station") || null,
+                })
+                .eq("id", p.id)
+                .select("id")
+                .single();
+              if (error || !data) throw Error();
+              refresh();
+              edit(false);
+              say("Favoritas salvas.");
+            } catch {
+              say(
+                "Não foi possível salvar. Confira sua conexão e tente novamente.",
+              );
+            } finally {
+              wait(false);
+            }
+          }}
+        >
+          <div className="favorite-grid">
+            <label>
+              Linha favorita
+              <select name="line" defaultValue={line?.id ?? ""}>
+                <option value="">Sem favorita</option>
+                {net.lines.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {lineName(l)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Estação favorita
+              <select name="station" defaultValue={station?.id ?? ""}>
+                <option value="">Sem favorita</option>
+                {[...net.stations]
+                  .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
+                  .map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          </div>
+          <p>Suas escolhas aparecem no perfil público e no card.</p>
+          <button className="primary" disabled={busy}>
+            {busy ? "Salvando…" : "Salvar favoritas"}
+          </button>
+        </form>
+      ) : (
+        <dl className="favorite-grid">
+          <div>
+            <dt>Linha favorita</dt>
+            <dd>
+              {line ? (
+                <>
+                  <i className="tag" style={{ background: line.color }}>
+                    {line.id}
+                  </i>{" "}
+                  {line.name}
+                </>
+              ) : (
+                "—"
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>Estação favorita</dt>
+            <dd>
+              {station ? (
+                <a href={"#estacao/" + station.id}>{station.name}</a>
+              ) : (
+                "—"
+              )}
+            </dd>
+          </div>
+        </dl>
+      )}
+      <div role="status">{message}</div>
+    </section>
+  );
+}
 export function Profile({
   person,
   username,
@@ -533,6 +666,7 @@ export function Profile({
         </h2>
         <progress value={v.size} max={net.stations.length} />
         <p>Só estações abertas. Conexões contam uma vez no total.</p>
+        <Favorites key={p.id} {...{ p, net, own, refresh }} />
         {own && (
           <button className="primary" onClick={share}>
             <Share2 size={17} />

@@ -64,7 +64,13 @@ export type Review = {
   station_id?: string;
   line_id?: number;
 };
-export type Person = { id: string; username: string; display_name: string };
+export type Person = {
+  favorite_line_id: number | null;
+  favorite_station_id: string | null;
+  id: string;
+  username: string;
+  display_name: string;
+};
 export type Stat = { average: number | null; votes: number };
 export const norm = (s: string) =>
   s

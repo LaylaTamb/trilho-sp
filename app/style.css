@@ -1438,3 +1438,53 @@ main.account-link {
   display: block;
   position: static;
 }
+.favorites {
+  margin: 22px 0;
+  padding: 18px 0;
+  border-block: 1px solid var(--border);
+}
+.favorites h3 {
+  font: 700 19px var(--head);
+}
+.favorite-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+.favorite-grid > * {
+  min-width: 0;
+}
+.favorite-grid dt,
+.favorite-grid label {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0;
+}
+.favorite-grid dd {
+  font: 700 18px var(--head);
+  margin-top: 5px;
+}
+.favorite-grid select {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  margin-top: 6px;
+  background: var(--bg);
+  color: var(--lime);
+  font-size: 16px;
+}
+.favorite-grid select:focus-visible {
+  outline: 2px solid var(--lime);
+}
+.favorites [role="status"]:not(:empty) {
+  margin-top: 12px;
+  font-size: 14px;
+}
+@media (max-width: 600px) {
+  .favorite-grid {
+    grid-template-columns: 100%;
+  }
+}
