@@ -1,4 +1,7 @@
 "use client";
+import { Avatar } from "./avatar";
+import { Groups } from "./groups";
+import { Users } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { StationDetails } from "./station-facts";
@@ -46,33 +49,70 @@ const tabs = [
   ["lista", "Lista", List],
   ["linhas", "Linhas", TramFront],
   ["frotas", "Frotas", TrainFront],
+  ["grupos", "Grupos", Users],
   ["perfil", "Perfil", User],
 ] as const;
-function useFriendMap(who:string,username:string,tick:number){
- const [state,set]=useState<{owner:string;username:string;reviews:Review[]|null;error:string}>()
- useEffect(()=>{
- if(!username||!who){set(undefined);return}
- let live=true
- async function load(){
- const {data:friend,error}=await db.from("profiles").select("id").eq("username",username).maybeSingle()
- if(error)throw error
- if(friend&&friend.id!==who){
- // A RLS mostra apenas relações do usuário conectado.
- const {data:relation,error:readError}=await db.from("friendships").select("user_id,friend_id").eq("status","accepted").or("user_id.eq."+friend.id+",friend_id.eq."+friend.id).maybeSingle()
- if(readError)throw readError
- if(relation&&[relation.user_id,relation.friend_id].includes(who)){
- const {data,error}=await db.from("user_station_status").select("station_id,visited,rating,comment").eq("user_id",friend.id)
- if(error)throw error
- if(live)set({owner:who,username,reviews:data,error:""})
- return
- }
- }
- if(live)set({owner:who,username,reviews:null,error:"Mapa disponível apenas para amizades confirmadas."})
- }
- load().catch(()=>{if(live)set({owner:who,username,reviews:null,error:"Não foi possível carregar o mapa. Confira sua conexão."})})
- return ()=>{live=false}
- },[who,username,tick])
- return state?.owner===who&&state.username===username?state:null
+function useFriendMap(who: string, username: string, tick: number) {
+  const [state, set] = useState<{
+    owner: string;
+    username: string;
+    reviews: Review[] | null;
+    error: string;
+  }>();
+  useEffect(() => {
+    if (!username || !who) {
+      set(undefined);
+      return;
+    }
+    let live = true;
+    async function load() {
+      const { data: friend, error } = await db
+        .from("profiles")
+        .select("id")
+        .eq("username", username)
+        .maybeSingle();
+      if (error) throw error;
+      if (friend && friend.id !== who) {
+        // A RLS mostra apenas relações do usuário conectado.
+        const { data: relation, error: readError } = await db
+          .from("friendships")
+          .select("user_id,friend_id")
+          .eq("status", "accepted")
+          .or("user_id.eq." + friend.id + ",friend_id.eq." + friend.id)
+          .maybeSingle();
+        if (readError) throw readError;
+        if (relation && [relation.user_id, relation.friend_id].includes(who)) {
+          const { data, error } = await db
+            .from("user_station_status")
+            .select("station_id,visited,rating,comment")
+            .eq("user_id", friend.id);
+          if (error) throw error;
+          if (live) set({ owner: who, username, reviews: data, error: "" });
+          return;
+        }
+      }
+      if (live)
+        set({
+          owner: who,
+          username,
+          reviews: null,
+          error: "Mapa disponível apenas para amizades confirmadas.",
+        });
+    }
+    load().catch(() => {
+      if (live)
+        set({
+          owner: who,
+          username,
+          reviews: null,
+          error: "Não foi possível carregar o mapa. Confira sua conexão.",
+        });
+    });
+    return () => {
+      live = false;
+    };
+  }, [who, username, tick]);
+  return state?.owner === who && state.username === username ? state : null;
 }
 export default function Home() {
   const [light, setLight] = useState(false);
@@ -221,16 +261,22 @@ export default function Home() {
     };
   }, [who, tick]);
   const opened = useMemo(() => openNetwork(net), [net]);
-  const [tab,id]=path.split("/")
- const friendName=tab==="mapa"&&id?id:""
- const friend=useFriendMap(who,friendName,tick)
- const activeReviews=friendName?friend?.reviews:reviews
- const selectedReview=friend?.reviews?.find(r=>r.station_id===open?.id)
+  const [tab, id] = path.split("/");
+  const friendName = tab === "mapa" && id ? id : "";
+  const friend = useFriendMap(who, friendName, tick);
+  const activeReviews = friendName ? friend?.reviews : reviews;
+  const selectedReview = friend?.reviews?.find(
+    (r) => r.station_id === open?.id,
+  );
   const visited = useMemo(
     () =>
       openVisits(
         opened,
-        new Set((activeReviews??[]).filter((r) => r.visited).map((r) => r.station_id!)),
+        new Set(
+          (activeReviews ?? [])
+            .filter((r) => r.visited)
+            .map((r) => r.station_id!),
+        ),
       ),
     [activeReviews, opened],
   );
@@ -352,7 +398,8 @@ export default function Home() {
           {person ? (
             <div className="flex gap-3 items-center">
               <a className="account" href="#perfil">
-                @{person.username}
+                <Avatar p={person} size={32} />
+                <span>@{person.username}</span>
               </a>
               <button
                 title="Sair"
@@ -374,11 +421,23 @@ export default function Home() {
           {error}
         </button>
       )}
-      {friendName&&!friend?.reviews?(
- <main className="panel block friend-unavailable"><p role="status">{!who?"Entre para ver o mapa de uma amizade.":friend?.error||"Carregando mapa…"}</p>
- {friend?.error&&<button className="link" onClick={refresh}>Tentar novamente</button>}
- <a href="#perfil" className="link">Voltar ao perfil</a></main>
- ):tab === "mapa" ? (
+      {friendName && !friend?.reviews ? (
+        <main className="panel block friend-unavailable">
+          <p role="status">
+            {!who
+              ? "Entre para ver o mapa de uma amizade."
+              : friend?.error || "Carregando mapa…"}
+          </p>
+          {friend?.error && (
+            <button className="link" onClick={refresh}>
+              Tentar novamente
+            </button>
+          )}
+          <a href="#perfil" className="link">
+            Voltar ao perfil
+          </a>
+        </main>
+      ) : tab === "mapa" ? (
         <main className="stage">
           <RailMap
             net={net}
@@ -387,7 +446,27 @@ export default function Home() {
             select={setOpen}
           />
           <aside>
- {friendName&&<div className="friend-map panel"><a className="link" href="#perfil" aria-label="Voltar aos amigos"><ArrowLeft size={20}/></a><div><strong>Mapa de @{friendName}</strong><small>Somente leitura · {visited.size} de {opened.stations.length} estações</small></div><a href="#mapa" className="link">Meu mapa</a></div>}
+            {friendName && (
+              <div className="friend-map panel">
+                <a
+                  className="link"
+                  href="#perfil"
+                  aria-label="Voltar aos amigos"
+                >
+                  <ArrowLeft size={20} />
+                </a>
+                <div>
+                  <strong>Mapa de @{friendName}</strong>
+                  <small>
+                    Somente leitura · {visited.size} de {opened.stations.length}{" "}
+                    estações
+                  </small>
+                </div>
+                <a href="#mapa" className="link">
+                  Meu mapa
+                </a>
+              </div>
+            )}
             {search}
             {q ? (
               <div className="panel results">
@@ -408,8 +487,13 @@ export default function Home() {
                 <div className="panel journey">
                   <div className="flex items-center gap-2">
                     <Route size={17} />
-                    <b className="eyebrow">{friendName?"Progresso":"Meu progresso"}</b>
-                    <a title="Ver perfil" href={friendName?"#perfil/"+friendName:"#perfil"}>
+                    <b className="eyebrow">
+                      {friendName ? "Progresso" : "Meu progresso"}
+                    </b>
+                    <a
+                      title="Ver perfil"
+                      href={friendName ? "#perfil/" + friendName : "#perfil"}
+                    >
                       <ArrowUpRight size={20} />
                     </a>
                   </div>
@@ -450,10 +534,27 @@ export default function Home() {
       ) : (
         <main
           className={
-            ["lista", "linhas", "frotas"].includes(tab) ? "page wide" : "page"
+            ["lista", "linhas", "frotas", "grupos"].includes(tab)
+              ? "page wide"
+              : "page"
           }
         >
-          {tab === "lista" ? (
+          {tab === "grupos" ? (
+            who ? (
+              <Groups key={who} me={who} net={opened} />
+            ) : (
+              <section className="panel block">
+                <h1>Grupos</h1>
+                <p>
+                  Entre para criar grupos, aceitar convites e comparar suas
+                  visitas com as de outras pessoas.
+                </p>
+                <button className="primary" onClick={() => setLogin(true)}>
+                  Entrar ou criar conta
+                </button>
+              </section>
+            )
+          ) : tab === "lista" ? (
             <>
               <div className="eyebrow">Rede de São Paulo</div>
               <h1>
@@ -644,15 +745,41 @@ export default function Home() {
             </button>
             {login ? (
               <Login close={() => setLogin(false)} />
+            ) : friendName ? (
+              open &&
+              friend?.reviews &&
+              typeof open.id === "string" && (
+                <>
+                  <p className="eyebrow">Mapa de @{friendName}</p>
+                  <h1>{open.name}</h1>
+                  <p>{selectedReview?.visited ? "Visitada" : "Não visitada"}</p>
+                  {selectedReview?.rating != null && (
+                    <p>
+                      ★ {String(selectedReview.rating).replace(".", ",")} / 5
+                    </p>
+                  )}
+                  {selectedReview?.comment && (
+                    <blockquote className="my-4">
+                      {selectedReview.comment}
+                    </blockquote>
+                  )}
+                  <button
+                    className="link mt-4"
+                    onClick={() => {
+                      origin.current = {
+                        path,
+                        station: String(open.id),
+                        y: window.scrollY,
+                      };
+                      location.hash = "estacao/" + open.id;
+                    }}
+                  >
+                    Detalhes
+                  </button>
+                </>
+              )
             ) : (
-              friendName ? open&&friend?.reviews&&typeof open.id==="string"&&<>
- <p className="eyebrow">Mapa de @{friendName}</p>
- <h1>{open.name}</h1>
- <p>{selectedReview?.visited?"Visitada":"Não visitada"}</p>
- {selectedReview?.rating!=null&&<p>★ {String(selectedReview.rating).replace(".",",")} / 5</p>}
- {selectedReview?.comment&&<blockquote className="my-4">{selectedReview.comment}</blockquote>}
- <button className="link mt-4" onClick={()=>{origin.current={path,station:String(open.id),y:window.scrollY};location.hash="estacao/"+open.id}}>Detalhes</button>
- </>:open && edit(open)
+              open && edit(open)
             )}
           </section>
         </div>

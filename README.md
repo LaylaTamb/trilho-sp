@@ -66,3 +66,13 @@ As migrações recuperacao_perfil e sync_display_name e a função conta já est
 Use a URL HTTPS definitiva da produção, sem caminho. O domínio do remetente deve ser exatamente o verificado. Você não precisa configurar SMTP. Os links usam /conta e expiram em 30 minutos. O token é enviado no fragmento da URL e o banco guarda apenas seu hash. Um novo pedido substitui o link anterior após o intervalo mínimo de um minuto.
 
 4. Publique o código pela branch main vinculada à Vercel. No Perfil, abra Editar perfil, informe o e-mail e a senha atual, envie e confirme o link. Saia, escolha Entrar → Esqueci minha senha e confira a redefinição e o login. Para verificar a entrega consulte os registros de envio no Resend. Sem e-mail confirmado é necessário ainda ter acesso à conta para habilitar a recuperação.
+
+## Grupos e avatares
+
+A migração grupos_avatares foi aplicada ao Metro. Em outro ambiente aplique as migrações em ordem. Os avatares são SVGs desenhados localmente. O perfil público guarda apenas o animal e as duas cores hexadecimais.
+
+Em Grupos, quem cria um grupo escolhe um símbolo e convida pelo nome de usuário. Uma pessoa pode participar de vários grupos, independentemente das amizades. Convites pendentes são visíveis apenas para quem administra e para a pessoa convidada. Participantes confirmados podem comparar as visitas de todos na rede e em cada linha. A aba atualiza os dados ao receber foco e a cada 30 segundos enquanto estiver visível.
+
+A administração pode cancelar convites ou remover participantes. Sair de um grupo preserva visitas, amizades e conquistas. Quando a conta responsável é excluída, a administração é transferida ao membro que aceitou primeiro e continua no grupo. Se não houver outro participante confirmado, o grupo e os convites pendentes são excluídos.
+
+O teste tests/groups.spec.ts utiliza duas contas temporárias e só roda com TEST_SIGNUP=1. Use um ambiente de testes. Um teste interrompido pode deixar contas temporárias com os nomes exibidos no terminal.

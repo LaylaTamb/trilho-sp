@@ -1,10 +1,10 @@
-const version = "trilho-v6";
+const version = "trilho-v8";
 self.addEventListener("install", (event) =>
   event.waitUntil(
     caches
       .open(version)
       .then((c) =>
-        c.addAll(["/", "/mark.svg", "/manifest.json", "/192.png", "/512.png"]),
+        c.addAll(["/", "/mark.svg", "/grupos.svg", "/manifest.json", "/192.png", "/512.png"]),
       )
       .then(() => self.skipWaiting()),
   ),

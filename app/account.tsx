@@ -268,34 +268,84 @@ export function AccountSettings({
             </>
           )}
           <p role="status">{notice}</p>
-          <DeleteAccount person={person}/>
+          <DeleteAccount person={person} />
         </div>
       )}
     </div>
   );
 }
 
-function DeleteAccount({person}:{person:Person}){
- const [expanded,toggle]=useState(false),[busy,wait]=useState(false),[error,say]=useState("")
- return <section className="delete-account">
- {!expanded?<button className="danger" onClick={()=>toggle(true)}>Excluir conta</button>:
- <form onSubmit={async e=>{
- e.preventDefault()
- if(busy)return
- const password=String(new FormData(e.currentTarget).get("password"))
- if(!window.confirm("Excluir definitivamente a conta @"+person.username+" e todos os seus dados? Esta ação não pode ser desfeita."))return
- wait(true);say("")
- try{
- await account("excluir",{password,username:person.username})
- }catch(err){say((err as Error).message);wait(false);return}
- try{await db.auth.signOut({scope:"local"})}finally{location.replace("/#perfil");location.reload()}
- }}>
- <h2>Excluir minha conta</h2>
- <p>Você perderá definitivamente seu perfil @{person.username}, visitas, avaliações, comentários, favoritas, selos, amizades e e-mail de recuperação.</p>
- <Password label="Confirme sua senha atual"/>
- <p role="alert">{error}</p>
- <div className="flex flex-wrap gap-4"><button type="button" className="link" disabled={busy} onClick={()=>{toggle(false);say("")}}>Cancelar</button>
- <button type="submit" className="danger" disabled={busy}>{busy?"Excluindo…":"Excluir definitivamente"}</button></div>
- </form>}
- </section>
+function DeleteAccount({ person }: { person: Person }) {
+  const [expanded, toggle] = useState(false),
+    [busy, wait] = useState(false),
+    [error, say] = useState("");
+  return (
+    <section className="delete-account">
+      {!expanded ? (
+        <button className="danger" onClick={() => toggle(true)}>
+          Excluir conta
+        </button>
+      ) : (
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (busy) return;
+            const password = String(
+              new FormData(e.currentTarget).get("password"),
+            );
+            if (
+              !window.confirm(
+                "Excluir definitivamente a conta @" +
+                  person.username +
+                  " e todos os seus dados? Esta ação não pode ser desfeita.",
+              )
+            )
+              return;
+            wait(true);
+            say("");
+            try {
+              await account("excluir", { password, username: person.username });
+            } catch (err) {
+              say((err as Error).message);
+              wait(false);
+              return;
+            }
+            try {
+              await db.auth.signOut({ scope: "local" });
+            } finally {
+              location.replace("/#perfil");
+              location.reload();
+            }
+          }}
+        >
+          <h2>Excluir minha conta</h2>
+          <p>
+            Você perderá definitivamente seu perfil @{person.username}, visitas,
+            avaliações, comentários, favoritas, selos, amizades e e-mail de
+            recuperação. Seus grupos passarão à primeira pessoa que aceitou o
+            convite e ainda participa. Grupos sem outros participantes serão
+            excluídos.
+          </p>
+          <Password label="Confirme sua senha atual" />
+          <p role="alert">{error}</p>
+          <div className="flex flex-wrap gap-4">
+            <button
+              type="button"
+              className="link"
+              disabled={busy}
+              onClick={() => {
+                toggle(false);
+                say("");
+              }}
+            >
+              Cancelar
+            </button>
+            <button type="submit" className="danger" disabled={busy}>
+              {busy ? "Excluindo…" : "Excluir definitivamente"}
+            </button>
+          </div>
+        </form>
+      )}
+    </section>
+  );
 }

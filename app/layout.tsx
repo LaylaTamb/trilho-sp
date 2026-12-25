@@ -2,6 +2,7 @@ import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/manrope";
 import "leaflet/dist/leaflet.css";
 import "./style.css";
+import "./groups.css";
 export const metadata = {
   title: "Trilho • São Paulo",
   description:

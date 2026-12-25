@@ -1,3 +1,4 @@
+import { Avatar, AvatarEditor } from "./avatar";
 import {
   Password,
   RecoveryInput,
@@ -12,7 +13,8 @@ import {
   Check,
   Star,
   UserPlus,
-  UserMinus, Map as MapIcon,
+  UserMinus,
+  Map as MapIcon,
   ArrowUpRight,
 } from "lucide-react";
 import {
@@ -46,13 +48,16 @@ export function Terms() {
         e seu comentário ao reabrir uma estação ou linha.
       </p>
       <p>
-        Nome, usuário, favoritas, visitas, avaliações, comentários e selos são
-        públicos. Os pedidos de amizade ficam visíveis apenas para as pessoas
-        envolvidas. Guardamos os dados da conta e os registros de atividade para
+        Nome, usuário, avatar, favoritas, visitas, avaliações, comentários e
+        selos são públicos. Os pedidos de amizade ficam visíveis apenas para as
+        pessoas envolvidas. Participantes veem os integrantes de seus grupos.
+        Convites são visíveis para quem administra o grupo e para a pessoa
+        convidada. Guardamos os dados da conta e os registros de atividade para
         manter seu progresso. O e-mail opcional é privado e usado apenas para
         confirmar o endereço e recuperar o acesso. O Resend entrega os links.
-        Você pode remover o endereço ou excluir a conta em Editar perfil. Ao excluir a conta, seus registros e amizades são apagados. A sessão e o tema ficam salvos
-        neste navegador.
+        Você pode remover o endereço ou excluir a conta em Editar perfil. Ao
+        excluir a conta, seus registros e amizades são apagados. A sessão e o
+        tema ficam salvos neste navegador.
       </p>
       <p>
         O mapa carrega imagens do OpenStreetMap da região em exibição. A função
@@ -412,7 +417,12 @@ export function Editor({
       {!wall.length && <p>Ainda não há avaliações.</p>}
       {wall.map((r) => (
         <article key={r.profiles.id}>
-          <a href={"#perfil/" + r.profiles.username}>@{r.profiles.username}</a>
+          <a
+            className="inline-flex gap-2 items-center"
+            href={"#perfil/" + r.profiles.username}
+          >
+            <Avatar p={r.profiles} size={26} />@{r.profiles.username}
+          </a>
           {r.rating !== null && <b> ★ {r.rating.toLocaleString("pt-BR")}</b>}
           <p>{r.comment}</p>
         </article>
@@ -661,8 +671,17 @@ export function Profile({
     );
   return (
     <>
-      <div className="eyebrow">@{p.username}</div>
-      <h1>{p.display_name}</h1>
+      <div className="profile-id">
+        {own ? (
+          <AvatarEditor person={p} refresh={refresh} key={p.id} />
+        ) : (
+          <Avatar p={p} size={78} />
+        )}
+        <div>
+          <div className="eyebrow">@{p.username}</div>
+          <h1>{p.display_name}</h1>
+        </div>
+      </div>
       {own && <AccountSettings key={p.id} person={p} refresh={refresh} />}
       <section className="panel block">
         <h2>
@@ -892,13 +911,23 @@ function Friends({
             key={u.id}
             className="flex flex-wrap justify-between gap-2 items-center"
           >
-            <a className="min-w-0 flex-1" href={"#perfil/" + u.username}>
-              @{u.username}
+            <a
+              className="min-w-0 flex-1 flex items-center gap-2"
+              href={"#perfil/" + u.username}
+            >
+              <Avatar p={u} size={32} />@{u.username}
             </a>
             {r?.status === "accepted" ? (
               <div className="flex items-center gap-3 friend-actions">
                 <span>{pct(counts[u.id] || 0, total)}%</span>
-                <a className="link flex items-center" aria-label={"Ver mapa de @"+u.username} href={"#mapa/"+u.username}><MapIcon size={16}/>Ver mapa</a>
+                <a
+                  className="link flex items-center"
+                  aria-label={"Ver mapa de @" + u.username}
+                  href={"#mapa/" + u.username}
+                >
+                  <MapIcon size={16} />
+                  Ver mapa
+                </a>
                 <button
                   className="flex items-center gap-1 text-sm min-h-10"
                   aria-label={"Desfazer amizade com @" + u.username}

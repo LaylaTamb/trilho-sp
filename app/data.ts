@@ -65,6 +65,9 @@ export type Review = {
   line_id?: number;
 };
 export type Person = {
+  avatar_animal: import("./avatar").Animal;
+  avatar_bg: string;
+  avatar_fur: string;
   favorite_line_id: number | null;
   favorite_station_id: string | null;
   id: string;
