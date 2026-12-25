@@ -188,11 +188,13 @@ Deno.serve(async (req) => {
       return error ? fail("Usuário indisponível. Escolha outro.") : ok();
     }
     if (
-      !["enviar", "remover"].includes(action) ||
+      !["enviar", "remover", "excluir"].includes(action) ||
       typeof password !== "string" ||
       !password
     )
       return fail();
+    if (action === "excluir" && username !== user.email.split("@")[0])
+      return fail("Confira o usuário antes de excluir sua conta.");
     const check = client();
     const result = await check.auth.signInWithPassword({
       email: user.email,
@@ -201,6 +203,13 @@ Deno.serve(async (req) => {
     if (result.data.user?.id !== id)
       return fail("Confira a senha atual ou tente novamente mais tarde.");
     await check.auth.signOut({ scope: "local" });
+    if (action === "excluir") {
+      // O único alvo permitido é o titular da sessão reautenticada.
+      const { error } = await admin.auth.admin.deleteUser(id);
+      return error
+        ? fail("Não foi possível excluir a conta. Tente novamente.")
+        : ok();
+    }
     if (action === "remover") {
       const { error } = await table()
         .update({ ...emptyVerify, ...emptyReset, email: null })

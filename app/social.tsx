@@ -12,7 +12,7 @@ import {
   Check,
   Star,
   UserPlus,
-  UserMinus,
+  UserMinus, Map as MapIcon,
   ArrowUpRight,
 } from "lucide-react";
 import {
@@ -51,7 +51,7 @@ export function Terms() {
         envolvidas. Guardamos os dados da conta e os registros de atividade para
         manter seu progresso. O e-mail opcional é privado e usado apenas para
         confirmar o endereço e recuperar o acesso. O Resend entrega os links.
-        Você pode remover o endereço no perfil. A sessão e o tema ficam salvos
+        Você pode remover o endereço ou excluir a conta em Editar perfil. Ao excluir a conta, seus registros e amizades são apagados. A sessão e o tema ficam salvos
         neste navegador.
       </p>
       <p>
@@ -896,8 +896,9 @@ function Friends({
               @{u.username}
             </a>
             {r?.status === "accepted" ? (
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 friend-actions">
                 <span>{pct(counts[u.id] || 0, total)}%</span>
+                <a className="link flex items-center" aria-label={"Ver mapa de @"+u.username} href={"#mapa/"+u.username}><MapIcon size={16}/>Ver mapa</a>
                 <button
                   className="flex items-center gap-1 text-sm min-h-10"
                   aria-label={"Desfazer amizade com @" + u.username}
